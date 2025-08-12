@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "132639288917",
+    "project_id": "mgs-calmind",
+    "storage_bucket": "mgs-calmind.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:132639288917:android:bd9eed780b234ca6efeedc",
+        "android_client_info": {
+          "package_name": "com.mgs.calmind"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAGQ6paPKGzdAx4U3vW7B8Bb0J8QvI8hic"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
