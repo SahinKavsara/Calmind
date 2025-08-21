@@ -1,4 +1,6 @@
+import 'package:calmind/presentation/pages/splash_screen_page.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart'; // ✅ ScreenUtil import
 import 'package:calmind/utils/theme/app_theme.dart';
 import 'package:calmind/utils/theme/app_text_styles.dart';
 
@@ -29,13 +31,19 @@ class _CalmindAppState extends State<CalmindApp> {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Calmind',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light(),
-      darkTheme: AppTheme.dark(),
-      themeMode: _themeMode,
-      home: HomePage(onToggleTheme: _cycleTheme, themeMode: _themeMode),
+    return ScreenUtilInit( // ✅ ScreenUtilInit eklendi
+      designSize: const Size(375, 812), // Tasarım ölçün
+      minTextAdapt: true,
+      builder: (context, child) {
+        return MaterialApp(
+          title: 'Calmind',
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light(),
+          darkTheme: AppTheme.dark(),
+          themeMode: _themeMode,
+          home: const SplashScreenPage(),
+        );
+      },
     );
   }
 }
@@ -70,7 +78,7 @@ class HomePage extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             'Body Regular – temaya göre otomatik renk',
-            style: ts.bodyRegular, // color: onSurface
+            style: ts.bodyRegular,
           ),
           const SizedBox(height: 8),
           Text(
@@ -78,12 +86,15 @@ class HomePage extends StatelessWidget {
             style: ts.body2Regular.copyWith(color: scheme.onSurfaceVariant),
           ),
           const SizedBox(height: 8),
-          Text('Caption Regular', style: ts.captionRegular), // onSurfaceVariant default
+          Text('Caption Regular', style: ts.captionRegular),
           const SizedBox(height: 24),
 
           ElevatedButton(
             onPressed: onToggleTheme,
-            child: Text('Temayı Değiştir', style: ts.bodyMedium.copyWith(color: scheme.onPrimary)),
+            child: Text(
+              'Temayı Değiştir',
+              style: ts.bodyMedium.copyWith(color: scheme.onPrimary),
+            ),
           ),
         ],
       ),
