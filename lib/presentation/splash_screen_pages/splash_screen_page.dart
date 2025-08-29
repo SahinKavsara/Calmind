@@ -1,3 +1,4 @@
+import 'package:calmind/presentation/sign_in_page/sign_in.dart';
 import 'package:flutter/material.dart';
 import 'package:calmind/utils/theme/app_theme.dart';
 import 'package:calmind/utils/theme/app_text_styles.dart';
@@ -28,7 +29,7 @@ class _SplashScreenPageState extends State<SplashScreenPage> with TickerProvider
     "Nefes, mindfulness ve CBT araçlarıyla\nstresini azalt.\nSakinliği dakikalar içinde hisset.",
   ];
 
-  late final int _count = 3;
+  final int _count = 3;
   int _index = 0;
 
   late final AnimationController _anim = AnimationController(
@@ -263,7 +264,10 @@ class _SplashScreenPageState extends State<SplashScreenPage> with TickerProvider
                                   ),
                                 ),
                                 ElevatedButton(
-                                  onPressed: () {},
+                                  onPressed: () {
+                                    Navigator.push(context,
+                                    MaterialPageRoute(builder: (context)=> const SignIn()));
+                                  },
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: Colors.transparent,
                                     shadowColor: Colors.transparent,

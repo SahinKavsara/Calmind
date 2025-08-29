@@ -1,4 +1,4 @@
-import 'package:calmind/presentation/pages/splash_screen_page.dart';
+import 'package:calmind/presentation/splash_screen_pages/splash_screen_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart'; // ✅ ScreenUtil import
 import 'package:calmind/utils/theme/app_theme.dart';
