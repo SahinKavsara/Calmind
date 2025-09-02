@@ -1,7 +1,9 @@
-import 'package:calmind/presentation/sing_up_page/sign_up.dart';
+import 'package:calmind/presentation/sign_up_page/sign_up.dart';
 import 'package:calmind/utils/theme/app_text_styles.dart';
 import 'package:calmind/utils/theme/app_theme.dart';
 import 'package:flutter/material.dart';
+import 'package:iconify_flutter/iconify_flutter.dart';
+import 'package:iconify_flutter/icons/mdi.dart';
 
 class SignIn extends StatefulWidget {
   const SignIn({super.key});
@@ -176,7 +178,7 @@ class _SignIn extends State<SignIn> {
                                   borderRadius: BorderRadius.circular(10),
                                   borderSide: BorderSide.none,
                                 ),
-                                suffixIcon: Icon(Icons.visibility_off, color: Colors.grey), // sağda göz kapalı ikonu
+                                suffixIcon: Iconify(Mdi.hide_outline) // sağda göz kapalı ikonu
                               ),
                             )),
                             Row(
