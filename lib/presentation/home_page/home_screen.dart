@@ -7,6 +7,12 @@ import 'package:iconify_flutter/iconify_flutter.dart';
 import 'package:iconify_flutter/icons/mdi.dart';
 import 'package:iconify_flutter/icons/material_symbols.dart';
 
+import 'package:calmind/presentation/music_page/music1.dart';
+import 'package:calmind/presentation/mood_tracker_page/mood_page.dart';
+import 'package:calmind/presentation/breathing_page/breathing1.dart';
+import 'package:calmind/presentation/diary_page/main_diary.dart';
+import 'package:calmind/presentation/meditation_page/meditation1.dart'; // <-- eklendi
+
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -49,7 +55,7 @@ class GradientMenuCard extends StatelessWidget {
               end: Alignment.centerRight,
             ),
           ),
-          child: Container(
+          child: SizedBox(
             width: width,
             height: height,
             child: child,
@@ -197,8 +203,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(),
+    return
+    SafeArea(
+      child: Scaffold(
+      extendBody: true,
       body: LayoutBuilder(
         builder: (context, constraints) {
           return SingleChildScrollView(
@@ -270,9 +278,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                 ),
                                 onPressed: () {},
                                 child: SizedBox(
-                                  height: 20.h,
-                                  width: 20.w,
-                                  child: Iconify(Mdi.bell, color: AppTheme.newBlack,)
+                                    height: 20.h,
+                                    width: 20.w,
+                                    child: Iconify(Mdi.bell, color: AppTheme.newBlack,)
                                 ),
                               ),
                             ),
@@ -281,15 +289,15 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
 
-                    SizedBox(height: 16.h),
+                    SizedBox(height: 12.h),
 
                     // Question text
                     Text(
                       "Bugün nasıl hissediyorsun?",
-                      style: AppTextStyles.of(context).bodyRegular.copyWith(color: Colors.black),
+                      style: AppTextStyles.of(context).heading6Regular.copyWith(color: Colors.black),
                     ),
 
-                    SizedBox(height: 16.h),
+                    SizedBox(height: 12.h),
 
                     // Mood selector
                     Container(
@@ -318,7 +326,11 @@ class _HomeScreenState extends State<HomeScreen> {
                       children: [
                         GradientMenuCard(
                           height: 98.h,
-                          onTap: () => print("Meditasyon Yap Tıklandı"),
+                          onTap: () {
+                            Navigator.of(context, rootNavigator: true).push(
+                              MaterialPageRoute(builder: (_) => const Meditation1Page()),
+                            );
+                          },
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
@@ -353,7 +365,11 @@ class _HomeScreenState extends State<HomeScreen> {
                               Expanded(
                                 child: GradientMenuCard(
                                   height: 212.h,
-                                  onTap: () => print("Nefes Egzersizi Yap Tıklandı"),
+                                  onTap: () {
+                                    Navigator.of(context, rootNavigator: true).push(
+                                      MaterialPageRoute(builder: (_) => const Breathing1Page()),
+                                    );
+                                  },
                                   child: Column(
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
@@ -376,7 +392,11 @@ class _HomeScreenState extends State<HomeScreen> {
                                   children: [
                                     GradientMenuCard(
                                       height: 100.h,
-                                      onTap: () => print("Müzikler Tıklandı"),
+                                      onTap: () {
+                                        Navigator.of(context, rootNavigator: true).push(
+                                          MaterialPageRoute(builder: (_) => const MusicHomePage()),
+                                        );
+                                      },
                                       child: Row(
                                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                         children: [
@@ -407,7 +427,11 @@ class _HomeScreenState extends State<HomeScreen> {
                                     ),
                                     GradientMenuCard(
                                       height: 100.h,
-                                      onTap: () => print("Duygu Takibi Tıklandı"),
+                                      onTap: () {
+                                        Navigator.of(context, rootNavigator: true).push(
+                                          MaterialPageRoute(builder: (_) => const MoodPage()),
+                                        );
+                                      },
                                       child: Row(
                                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                         children: [
@@ -444,6 +468,42 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       ],
                     ),
+                    GradientMenuCard(
+                      height: 98.h,
+                      onTap: () {
+                        Navigator.of(context, rootNavigator: true).push(
+                          MaterialPageRoute(builder: (_) => const Meditation1Page()),
+                        );
+                      },
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: Padding(
+                              padding: EdgeInsets.only(left: 12.w),
+                              child: Text(
+                                "Topluluğa Katıl",
+                                style: AppTextStyles.of(context)
+                                    .heading6Bold
+                                    .copyWith(color: AppTheme.white),
+                              ),
+                            ),
+                          ),
+                          ClipRRect(
+                            borderRadius: BorderRadius.only(
+                              topRight: Radius.circular(8.r),
+                              bottomRight: Radius.circular(8.r),
+                            ),
+                            child: Image.asset(
+                              "assets/images/Community.png",
+                              height: 98.h,
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
                     SizedBox(height: 12.h),
 
                     // Bottom menu buttons
@@ -454,9 +514,13 @@ class _HomeScreenState extends State<HomeScreen> {
                             height: 62.h,
                             label: "Günlük",
                             assetPath: "assets/icons/gunluk.png",
-                            onTap: () => print("Günlük Tıklandı"),
+                            onTap: () {
+                              Navigator.of(context, rootNavigator: true).push(
+                                MaterialPageRoute(builder: (_) => const DiaryMainPage()),
+                              );
+                            },
                             textStyle: AppTextStyles.of(context).heading6Medium.copyWith(
-                              color: Color(0XFF573926),
+                              color: const Color(0XFF573926),
                             ),
                           ),
                         ),
@@ -466,9 +530,9 @@ class _HomeScreenState extends State<HomeScreen> {
                             height: 62.h,
                             label: "Kütüphane",
                             assetPath: "assets/icons/kutuphane.png",
-                            onTap: () => print("Kütüphane Tıklandı"),
+                            onTap: () => debugPrint("Kütüphane Tıklandı"),
                             textStyle: AppTextStyles.of(context).heading6Medium.copyWith(
-                              color: Color(0XFF573926),
+                              color: const Color(0XFF573926),
                             ),
                           ),
                         ),
@@ -479,14 +543,14 @@ class _HomeScreenState extends State<HomeScreen> {
 
                     // Quote section
                     InkWell(
-                      onTap: () => print("Makale Tıklandı"),
+                      onTap: () => debugPrint("Makale Tıklandı"),
                       borderRadius: BorderRadius.circular(16.r),
                       child: Container(
                         width: double.infinity,
                         height: 79.h,
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(16.r),
-                          color: Color(0XFFF8F6F6),
+                          color: const Color(0XFFF8F6F6),
                         ),
                         child: Row(
                           children: [
@@ -508,8 +572,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
 
-                    SizedBox(height: 24.h),
-
+                    SizedBox(height: 16.h),
                     // Relax section
                     Text(
                       "Sakinleşmek için",
@@ -527,7 +590,11 @@ class _HomeScreenState extends State<HomeScreen> {
                               tag: "Müzik",
                               title: "Soothing Soundscape",
                               duration: "50 Dakika",
-                              onTap: () => print("Müzik Tıklandı"),
+                              onTap: () {
+                                Navigator.of(context, rootNavigator: true).push(
+                                  MaterialPageRoute(builder: (_) => const MusicHomePage()),
+                                );
+                              },
                             ),
                             SizedBox(width: 12.w),
                             RelaxCard(
@@ -535,7 +602,11 @@ class _HomeScreenState extends State<HomeScreen> {
                               tag: "Nefes",
                               title: "Quick Breathing Exercise",
                               duration: "2 Dakika",
-                              onTap: () => print("Nefes Tıklandı"),
+                              onTap: () {
+                                Navigator.of(context, rootNavigator: true).push(
+                                  MaterialPageRoute(builder: (_) => const Breathing1Page()),
+                                );
+                              },
                             ),
                             SizedBox(width: 12.w),
                             RelaxCard(
@@ -543,7 +614,11 @@ class _HomeScreenState extends State<HomeScreen> {
                               tag: "Meditasyon",
                               title: "Guided Meditation",
                               duration: "8 Dakika",
-                              onTap: () => print("Meditasyon Tıklandı"),
+                              onTap: () {
+                                Navigator.of(context, rootNavigator: true).push(
+                                  MaterialPageRoute(builder: (_) => const Meditation1Page()),
+                                );
+                              },
                             ),
                           ],
                         ),
@@ -554,7 +629,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
                     // Premium section
                     InkWell(
-                      onTap: () => print("Premium Plana Geç tıklandı"),
+                      onTap: () => debugPrint("Premium Plana Geç tıklandı"),
                       borderRadius: BorderRadius.circular(10.r),
                       child: Container(
                         width: double.infinity,
@@ -608,7 +683,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
 
-                    SizedBox(height: 41.h),
+                    SizedBox(height:70.h),
                   ],
                 ),
               ),
@@ -629,7 +704,9 @@ class _HomeScreenState extends State<HomeScreen> {
         inactiveColor: AppTheme.indigo.withOpacity(0.40),
         underlineColor: AppTheme.indigo,
       ),
+      ),
     );
+
   }
 
   Widget _buildMoodItem(String assetPath, String label) {

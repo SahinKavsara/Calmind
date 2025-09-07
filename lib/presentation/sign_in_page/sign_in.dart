@@ -1,3 +1,4 @@
+import 'package:calmind/presentation/home_page/home_screen.dart';
 import 'package:calmind/presentation/sign_up_page/sign_up.dart';
 import 'package:calmind/utils/theme/app_text_styles.dart';
 import 'package:calmind/utils/theme/app_theme.dart';
@@ -162,7 +163,7 @@ class _SignIn extends State<SignIn> {
                               ),
                             )),
                             const SizedBox(height: 6,),
-                            SizedBox(height: 46,width: 295,
+                            Container(height: 46,width: 295,
                             child: TextField(
                               obscureText: true,
                               decoration: InputDecoration(
@@ -178,9 +179,16 @@ class _SignIn extends State<SignIn> {
                                   borderRadius: BorderRadius.circular(10),
                                   borderSide: BorderSide.none,
                                 ),
-                                suffixIcon: Iconify(Mdi.hide_outline) // sağda göz kapalı ikonu
+                                suffixIcon: Padding(
+                                  padding: const EdgeInsets.only(right: 14.0),
+                                  child: Iconify(Mdi.hide_outline, color: AppTheme.newBlack,size: 12,),
+                                ),
                               ),
-                            )),
+
+
+                            ),
+                            ),
+
                             Row(
                               children: [
                                 // Sol grup (Checkbox + yazı)
@@ -215,7 +223,14 @@ class _SignIn extends State<SignIn> {
                             ],
                           ),
                           const SizedBox(height: 12,),
-                          const GradientButton(text: "Giriş Yap"),
+                          GradientButton(
+                            text: "Giriş Yap",
+                            onPressed: () {
+                              Navigator.of(context, rootNavigator: true).push(
+                                MaterialPageRoute(builder: (_) => const HomeScreen()),
+                              );
+                            },
+                            ),
 
                           const SizedBox(height: 24,),  
                           Text("Ya da aşağıdaki yöntemlerle giriş yap",style: AppTextStyles.of(context).captionMedium.copyWith()),

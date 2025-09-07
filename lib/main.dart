@@ -1,4 +1,4 @@
-import 'package:calmind/presentation/pages/home_screen.dart';
+import 'package:calmind/presentation/home_page/home_screen.dart';
 import 'package:calmind/presentation/sign_in_page/sign_in.dart';
 import 'package:calmind/presentation/sign_up_page/sign_up.dart';
 import 'package:calmind/presentation/splash_screen_pages/splash_screen_page.dart';
@@ -44,7 +44,7 @@ class _CalmindAppState extends State<CalmindApp> {
           theme: AppTheme.light(),
           darkTheme: AppTheme.dark(),
           themeMode: _themeMode,
-          home: const HomeScreen(),
+          home: const SplashScreenPage(),
         );
       },
     );

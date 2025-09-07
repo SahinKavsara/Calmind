@@ -13,7 +13,7 @@ class BottomNavItem {
   });
 }
 
-/// Ortadaki “baklava” (+) butonu
+/// Ortadaki "baklava" (+) butonu
 class DiamondFAB extends StatelessWidget {
   final VoidCallback onPressed;
   final Color backgroundColor;
@@ -24,6 +24,7 @@ class DiamondFAB extends StatelessWidget {
     required this.onPressed,
     this.backgroundColor = AppTheme.indigo,
     this.child = const Icon(Icons.add, color: Colors.white),
+
   });
 
   @override
@@ -34,10 +35,13 @@ class DiamondFAB extends StatelessWidget {
         onPressed: onPressed,
         backgroundColor: backgroundColor,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(7)
+            borderRadius: BorderRadius.circular(7)
         ),
-        child: child,
+        child: Transform.rotate(
+          angle: -math.pi / 4, // İçindeki ikonu ters döndür
+          child: child,
       ),
+    )
     );
   }
 }
@@ -79,10 +83,10 @@ class CustomBottomNavBar extends StatelessWidget {
     }
 
     return BottomAppBar(
-      shape: centerGapForFab ? const CircularNotchedRectangle() : null,
-      notchMargin: centerGapForFab ? 8 : 0,
       elevation: 8,
-      child: SizedBox(
+      padding: EdgeInsets.zero, // Bu satırı ekle - padding'i sıfırla
+      height: 75 ,// Safe area'yı manuel ekle
+      child: Container(
         height: 75,
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -114,7 +118,81 @@ class CustomBottomNavBar extends StatelessWidget {
             AnimatedContainer(
               duration: const Duration(milliseconds: 180),
               height: selected ? 2 : 0,
-              width: 31,
+              width: 48,
+              color: selected ? underlineColor : Colors.transparent,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// DAHA DA KÜÇÜK YÜKSEKLIK İSTERSEN BU VERSİYONU KULLAN
+class CompactBottomNavBar extends StatelessWidget {
+  final List<BottomNavItem> items;
+  final int currentIndex;
+  final ValueChanged<int> onItemSelected;
+  final bool centerGapForFab;
+  final Color activeColor;
+  final Color inactiveColor;
+  final Color underlineColor;
+
+  const CompactBottomNavBar({
+    super.key,
+    required this.items,
+    required this.currentIndex,
+    required this.onItemSelected,
+    this.centerGapForFab = true,
+    this.activeColor = AppTheme.indigo,
+    this.inactiveColor = AppTheme.indigo,
+    this.underlineColor = AppTheme.indigo,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final children = <Widget>[];
+    for (var i = 0; i < items.length; i++) {
+      if (centerGapForFab && i == (items.length / 2).floor()) {
+        children.add(const SizedBox(width: 48));
+      }
+      children.add(_buildCompactItem(items[i], i));
+    }
+
+    return BottomAppBar(
+      elevation: 8,
+      padding: EdgeInsets.zero,
+      height: 50, // Çok daha kompakt
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: children,
+      ),
+    );
+  }
+
+  Widget _buildCompactItem(BottomNavItem data, int i) {
+    final bool selected = i == currentIndex;
+    final Color color = selected ? activeColor : inactiveColor;
+
+    return InkWell(
+      onTap: () => onItemSelected(i),
+      child: SizedBox(
+        width: 55,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(data.icon, color: color, size: 20), // Icon boyutu küçült
+            const SizedBox(height: 2), // Boşlukları azalt
+            Text(
+              data.label,
+              style: TextStyle(color: color, fontSize: 10), // Font küçült
+            ),
+            const SizedBox(height: 2),
+            // Alt çizgi
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              height: selected ? 2 : 0,
+              width: 40, // Çizgi genişliği azalt
               color: selected ? underlineColor : Colors.transparent,
             ),
           ],

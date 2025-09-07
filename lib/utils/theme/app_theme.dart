@@ -10,7 +10,6 @@ class AppTheme {
   static const Color lemon     = Color(0xFFFFFACA);
   static const Color sky       = Color(0xFFE7F6FF);
 
-  // Nötr tonlar
   static const Color white     = Color(0xFFFFFFFF);
   static const Color newBlack  = Color(0xFF333333); // yeni siyah
   static const Color black     = Color(0xFF000000);
