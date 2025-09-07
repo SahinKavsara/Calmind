@@ -1,42 +1,46 @@
 // lib/mood_page.dart
 import 'dart:async';
 import 'dart:math' as math;
+import 'package:calmind/presentation/home_page/home_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:calmind/utils/theme/app_text_styles.dart';
+
+// HomeScreen'deki alt bar için gerekenler
 import 'package:iconify_flutter/iconify_flutter.dart';
-import 'package:colorful_iconify_flutter/icons/twemoji.dart';
+import 'package:iconify_flutter/icons/mdi.dart';
 import 'package:calmind/utils/theme/app_theme.dart';
 import 'package:calmind/utils/theme/bottom_nav_item.dart';
+import 'package:calmind/presentation/mood_tracker_page/moodtracker2.dart';
 
 class MoodPage extends StatefulWidget {
   const MoodPage({super.key});
+
   @override
   State<MoodPage> createState() => _MoodPageState();
 }
 
 class _MoodPageState extends State<MoodPage> {
-  // Arkaplan
+  // Ana renk (X butonu vs.)
   static const Color kBg = Color(0xFF687FE5);
 
-  // İçerik kaydırma alt padding (nav bar + fab için güvenli alan) - AZALTILDI
-  static const double kBodyBottomPadding = 40.0; // 100.0 → 40.0
+  // Alt padding
+  static const double kBodyBottomPadding = 40.0;
 
-  // Üst Frame
-  static const double kOuterWidth = 372;
+  // Üst bar
   static const double kOuterHeight = 64;
-  static const double kOuterPadL = 24;
-  static const double kOuterPadR = 16;
-  static const double kOuterPadT = 12, kOuterPadB = 12;
-  static const double kOuterGap = 28;
   static const double kOuterTop = 2;
+  static const double kOuterPadH = 24;
+  static const double kOuterPadV = 12;
 
   // İç öğeler
   static const double kRowH = 24;
   static const double kInnerGap = 6;
-  static const double kIcon24 = 24;
+  static const double kIconSize = 18;
 
-  // X düğmesi
-  static const double kCloseBox = 33.33;
-  static const double kCloseIcon = 20;
+  // X düğmesi (runtime’da ölçeklenecek)
+  static const double kCloseBox = 36.0;
+  static const double kCloseIcon = 20.0;
 
   // Tipografi
   static const double kFont14 = 14;
@@ -48,16 +52,9 @@ class _MoodPageState extends State<MoodPage> {
   static const double kSubH = 18;
   static const double kSubTopGap = 2;
 
-  // Ana emoji - KÜÇÜLTÜLDÜ
-  static const double kEmojiW = 180; // 220 → 180
-  static const double kEmojiH = 140; // 168 → 140
-
   // Etiket
   static const double kEmojiLabelH = 26;
   static const double kEmojiLabelTopGap = 8;
-
-  // Alt panel mesafesi - AZALTILDI
-  static const double kBottomBoxGapTop = 8; // 12 → 8
 
   // Tarih & Saat (UTC+3)
   late String _dateText;
@@ -67,11 +64,11 @@ class _MoodPageState extends State<MoodPage> {
   // Seçili duygu
   String _selectedMood = 'cokmutlu';
   static const List<String> kMoodOrder = [
-    'cokuzgun', 'uzgun', 'normal', 'mutlu', 'cokmutlu'
+    'cokuzgun', 'uzgun', 'orta', 'mutlu', 'cokmutlu'
   ];
   int _prevMoodIndex = 4;
 
-  // 1-2-3 seviye
+  // 1-2-3 seviye (default 1)
   int _selectedLevel = 1;
 
   // Bottom nav (Modum seçili)
@@ -83,20 +80,28 @@ class _MoodPageState extends State<MoodPage> {
     BottomNavItem(icon: Icons.person, label: "Profil"),
   ];
 
-  // Twemoji eşleşmeleri
-  final Map<String, String> moodToIcon = const {
-    'normal': 'assets/icons/orta.png',
-    'cokmutlu': Twemoji.star_struck,
-    'cokuzgun': Twemoji.crying_face,
-    'mutlu': Twemoji.smiling_face_with_smiling_eyes,
-    'uzgun': Twemoji.worried_face,
+  // ----- WebP asset haritaları -----
+  final Map<String, String> moodAssetSmall = const {
+    'orta': 'assets/emojis/webp/orta_small.webp',
+    'cokmutlu': 'assets/emojis/webp/cokmutlu_small.webp',
+    'cokuzgun': 'assets/emojis/webp/cokuzgun_small.webp',
+    'mutlu': 'assets/emojis/webp/mutlu_small.webp',
+    'uzgun': 'assets/emojis/webp/uzgun_small.webp',
+  };
+
+  final Map<String, String> moodAssetLarge = const {
+    'orta': 'assets/emojis/webp/orta_large.webp',
+    'cokmutlu': 'assets/emojis/webp/cokmutlu_large.webp',
+    'cokuzgun': 'assets/emojis/webp/cokuzgun_large.webp',
+    'mutlu': 'assets/emojis/webp/mutlu_large.webp',
+    'uzgun': 'assets/emojis/webp/uzgun_large.webp',
   };
 
   // Etiket metinleri
   final Map<String, String> moodTitle = const {
     'cokuzgun': 'ÇOK MUTSUZ',
     'uzgun': 'MUTSUZ',
-    'normal': 'NORMAL',
+    'orta': 'ORTA',
     'mutlu': 'MUTLU',
     'cokmutlu': 'ÇOK MUTLU',
   };
@@ -105,16 +110,41 @@ class _MoodPageState extends State<MoodPage> {
   final Map<String, String> moodToSentence = const {
     'cokuzgun': 'Çok Mutsuz Hissediyorum',
     'uzgun': 'Mutsuz Hissediyorum',
-    'normal': 'Normal Hissediyorum',
+    'orta': 'Normal Hissediyorum',
     'mutlu': 'Mutlu Hissediyorum',
     'cokmutlu': 'Çok Mutlu Hissediyorum',
   };
 
+  // ---------- Responsive yardımcıları ----------
+  double _screenW(BuildContext c) => MediaQuery.of(c).size.width;
+  double _scale(BuildContext c) => (_screenW(c) / 390.0).clamp(0.9, 1.2);
+  double _fs(BuildContext c, double base) => base * _scale(c);
+  double _capTS(BuildContext c, [double max = 1.2]) =>
+      math.min(MediaQuery.textScaleFactorOf(c), max);
+  // --------------------------------------------
+
   @override
   void initState() {
     super.initState();
+
+    // Android sistem çubuklarını şeffaf yap
+    SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      systemNavigationBarColor: Colors.transparent,
+      systemNavigationBarDividerColor: Colors.transparent,
+      systemNavigationBarIconBrightness: Brightness.dark,
+      statusBarIconBrightness: Brightness.light,
+    ));
+
     _tickNowTR();
     _scheduleMinuteAligned();
+
+    // Görselleri önbelleğe al
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      for (final p in [...moodAssetSmall.values, ...moodAssetLarge.values]) {
+        precacheImage(AssetImage(p), context);
+      }
+    });
   }
 
   @override
@@ -164,25 +194,35 @@ class _MoodPageState extends State<MoodPage> {
   Widget build(BuildContext context) {
     final screenW = MediaQuery.of(context).size.width;
 
-    // Alt panel boyutları - OPTİMİZE EDİLDİ
-    final bottomBoxW = screenW * 0.90; // 0.92 → 0.90
-    final targetGaugeH = bottomBoxW * 0.45; // 0.52 → 0.45 (daha kompakt)
-    const selectorH = 50.0; // 52.0 → 50.0
-    const gap1 = 12.0; // 14.0 → 12.0
-    const gap2 = 10.0; // 12.0 → 10.0
-    const buttonH = 56.0; // 60.0 → 56.0
+    // Alt panel boyutları
+    final bottomBoxW = screenW * 0.90;
+    final targetGaugeH = bottomBoxW * 0.52; // ↑ 0.45 → 0.52 (gauge büyüdü)
+    // selectorH & buttonH runtime ölçekli + clamp
+    const double _selectorBase = 50.0;
+    const double _buttonBase = 56.0;
+    final double selectorH = (_selectorBase * _scale(context)).clamp(44.0, 64.0);
+    final double buttonH   = (_buttonBase   * _scale(context)).clamp(48.0, 72.0);
+    const gap1 = 12.0;
+    const gap2 = 10.0;
     final bottomBoxH = targetGaugeH + gap1 + selectorH + gap2 + buttonH;
 
-    return SafeArea(child:  Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-            colors: [AppTheme.indigo, Color(0xFF91A2EA)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight),
-      ),
-      child: Scaffold(
-        backgroundColor: Colors.transparent.withOpacity(0),
-        body: SafeArea(
+    // Emoji boyutu ekran genişliğine göre (tasarım oranı korunarak)
+    final double emojiW = (screenW * 0.55).clamp(150.0, 240.0); // ↑ 0.46 → 0.54
+    final double emojiH = (emojiW * 0.78).clamp(130.0, 200.0);
+
+    return SafeArea(child:  Scaffold(
+      extendBody: true,
+      backgroundColor: Colors.transparent,
+      body: Container(
+        // Figma gradient: 168deg, #687FE5 → #91A2EA
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment(0.2, -1.0),
+            end: Alignment(-0.2, 1.0),
+            colors: [Color(0xFF687FE5), Color(0xFF91A2EA)],
+          ),
+        ),
+        child: SafeArea(
           child: LayoutBuilder(
             builder: (context, constraints) {
               final double screenW = constraints.maxWidth;
@@ -193,23 +233,28 @@ class _MoodPageState extends State<MoodPage> {
               final double titleW = screenW * 0.9;
               final double subW = screenW * 0.9;
 
-              // Emoji pozisyonu - YUKARIYA ÇEKILDI
-              final double emojiTop = titleTop + kTitleH + kSubH + 4; // 8 → 4
-              final double emojiLeft = (screenW - kEmojiW) / 2;
+              // Emoji pozisyonu (dinamik H kullanarak)
+              final double emojiTop = titleTop + kTitleH + kSubH + 4;
+              final double emojiLeft = (screenW - emojiW) / 2;
 
-              final double emojiLabelTop = emojiTop + kEmojiH + kEmojiLabelTopGap;
+              // Etiketi biraz yukarı taşı (büyük emojinin altına)
+              final double labelLift = emojiH * 0.14; // ↑ 0.12 → 0.14
+              final double emojiLabelTop = emojiTop + emojiH - labelLift;
               final double emojiLabelW = screenW * 0.8;
               final double emojiLabelLeft = (screenW - emojiLabelW) / 2;
 
-              // Alt panel pozisyonu - DAHA FAZLA YUKARI ÇEKILDI
-              final double bottomBoxTop = emojiLabelTop + kEmojiLabelH - 2; // +kBottomBoxGapTop → -2 (6 pixel yukarı!)
+              // Alt panel pozisyonu
+              final double bottomBoxTop = emojiLabelTop + kEmojiLabelH + 10; // +4px
 
-              // Toplam content yüksekliği - AZALTILDI
-              final double contentHeight = bottomBoxTop + bottomBoxH + 20; // 24 → 20
-
-              // Minimum yükseklik kontrol - EKLENDI
+              // Toplam content yüksekliği (hafif clamp ile)
+              final double contentHeight = bottomBoxTop + bottomBoxH + 20;
               final double minContentHeight = screenH - kBodyBottomPadding - 60;
-              final double finalContentHeight = math.max(contentHeight, minContentHeight);
+              final double finalContentHeight =
+              contentHeight.clamp(minContentHeight, screenH * 1.8);
+
+              // Close buton dokunma alanını da ölçekle
+              final double closeBox = (kCloseBox * _scale(context)).clamp(36.0, 48.0);
+              final double iconSize = (kIconSize * _scale(context)).clamp(16.0, 22.0);
 
               return SingleChildScrollView(
                 padding: EdgeInsets.only(
@@ -220,89 +265,97 @@ class _MoodPageState extends State<MoodPage> {
                   width: double.infinity,
                   child: Stack(
                     children: [
-                      // ÜST FRAME
+                      // ===== ÜST BAR =====
                       Align(
                         alignment: Alignment.topCenter,
                         child: Padding(
                           padding: const EdgeInsets.only(top: kOuterTop),
-                          child: Container(
-                            width: kOuterWidth,
+                          child: SizedBox(
+                            width: screenW,
                             height: kOuterHeight,
-                            padding: const EdgeInsets.fromLTRB(
-                              kOuterPadL, kOuterPadT, kOuterPadR, kOuterPadB,
-                            ),
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                SizedBox(
-                                  width: kCloseBox,
-                                  height: kCloseBox,
-                                  child: Material(
-                                    color: Colors.white,
-                                    shape: const CircleBorder(),
-                                    child: InkWell(
-                                      customBorder: const CircleBorder(),
-                                      onTap: () {
-                                        if (Navigator.canPop(context)) {
-                                          Navigator.pop(context);
-                                        }
-                                      },
-                                      child: const Center(
-                                        child: Icon(Icons.close,
-                                            size: kCloseIcon, color: kBg),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: kOuterPadH, vertical: kOuterPadV),
+                              child: Stack(
+                                alignment: Alignment.center,
+                                children: [
+                                  // Sol: X
+                                  Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: SizedBox(
+                                      width: closeBox,
+                                      height: closeBox,
+                                      child: InkWell(
+                                        customBorder: const CircleBorder(),
+                                        onTap: () {
+                                          if (Navigator.canPop(context)) {
+                                            Navigator.pop(context);
+                                          }
+                                        },
+                                        child: const Center(
+                                          child: Icon(Icons.arrow_back_rounded,
+                                              size: 28, color: Colors.white),
+                                        ),
                                       ),
                                     ),
                                   ),
-                                ),
-                                const SizedBox(width: kOuterGap),
-                                SizedBox(
-                                  height: kRowH,
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text(
-                                        _dateText,
-                                        style: const TextStyle(
-                                          fontFamily: 'DM Sans',
-                                          fontSize: kFont14,
-                                          fontWeight: kW700,
-                                          color: Colors.white,
-                                          height: 1.0,
-                                        ),
+                                  // Orta: Tarih + takvim
+                                  Center(
+                                    child: SizedBox(
+                                      height: kRowH,
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Text(
+                                            _dateText,
+                                            style:
+                                              AppTextStyles.of(context).bodyBold.copyWith(color: Colors.white),
+
+                                          ),
+                                          const SizedBox(width: kInnerGap),
+                                          Iconify(
+                                            Mdi.calendar_outline,
+                                            size: 24,
+                                            color: Colors.white,
+                                          ),
+                                        ],
                                       ),
-                                      const SizedBox(width: kInnerGap),
-                                      const Icon(Icons.calendar_today_outlined,
-                                          size: kIcon24, color: Colors.white),
-                                    ],
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(width: kOuterGap),
-                                SizedBox(
-                                  height: kRowH,
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text(
-                                        _timeText,
-                                        style: const TextStyle(
-                                          fontFamily: 'DM Sans',
-                                          fontSize: kFont14,
-                                          fontWeight: kW700,
-                                          color: Colors.white,
-                                          height: 1.0,
-                                        ),
+                                  // Sağ: Saat + saat ikonu
+                                  Align(
+                                    alignment: Alignment.centerRight,
+                                    child: SizedBox(
+                                      height: kRowH,
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Text(
+                                            _timeText,
+                                            textScaleFactor: _capTS(context),
+                                            style: TextStyle(
+                                              fontFamily: 'DM Sans',
+                                              fontSize: _fs(context, kFont14),
+                                              fontWeight: kW700,
+                                              color: Colors.white,
+                                              height: 1.0,
+                                              letterSpacing: .2,
+                                            ),
+                                          ),
+                                          const SizedBox(width: kInnerGap),
+                                          Iconify(Mdi.clock_outline,
+                                              size: 24, color: Colors.white),
+                                        ],
                                       ),
-                                      const SizedBox(width: kInnerGap),
-                                      const Icon(Icons.access_time,
-                                          size: kIcon24, color: Colors.white),
-                                    ],
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
                         ),
                       ),
+                      // ===== /ÜST BAR =====
 
                       // BAŞLIK
                       Positioned(
@@ -311,16 +364,17 @@ class _MoodPageState extends State<MoodPage> {
                         child: SizedBox(
                           width: titleW,
                           height: kTitleH,
-                          child: const Center(
+                          child: Center(
                             child: FittedBox(
                               fit: BoxFit.scaleDown,
                               child: Text(
                                 'Günlük Duygu Takibi',
                                 maxLines: 1,
                                 textAlign: TextAlign.center,
+                                textScaleFactor: _capTS(context),
                                 style: TextStyle(
                                   fontFamily: 'DM Sans',
-                                  fontSize: 30,
+                                  fontSize: _fs(context, 30),
                                   fontWeight: kW700,
                                   color: Colors.white,
                                   height: 1.0,
@@ -338,17 +392,18 @@ class _MoodPageState extends State<MoodPage> {
                         child: SizedBox(
                           width: subW,
                           height: kSubH,
-                          child: const Center(
+                          child: Center(
                             child: FittedBox(
                               fit: BoxFit.scaleDown,
                               child: Text(
                                 'Bugün nasıl hissediyorsun?',
                                 maxLines: 1,
                                 textAlign: TextAlign.center,
+                                textScaleFactor: _capTS(context),
                                 style: TextStyle(
                                   fontFamily: 'DM Sans',
-                                  fontWeight: kW700,
-                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: _fs(context, 14),
                                   color: Colors.white,
                                   height: 1.0,
                                 ),
@@ -358,23 +413,26 @@ class _MoodPageState extends State<MoodPage> {
                         ),
                       ),
 
-                      // ANA EMOJI - BOYUT KÜÇÜLTÜLDÜ
+                      // ANA EMOJI - Image.asset (WebP)
                       Positioned(
                         top: emojiTop,
                         left: emojiLeft,
                         child: SizedBox(
-                          width: kEmojiW,
-                          height: kEmojiH,
+                          width: emojiW,
+                          height: emojiH,
                           child: Center(
-                            child: Iconify(
-                              moodToIcon[_selectedMood] ??
-                                  Twemoji.smiling_face_with_smiling_eyes,
-                              size: 110, // 132 → 110
+                            child: Image.asset(
+                              moodAssetLarge[_selectedMood]!,
+                              width: 110,
+                              height: 110,
+                              fit: BoxFit.contain,
+                              semanticLabel: moodTitle[_selectedMood],
                             ),
                           ),
                         ),
                       ),
-                      // DİNAMİK ETİKET
+
+                      // DİNAMİK ETİKET (büyük emojinin hemen altında)
                       Positioned(
                         top: emojiLabelTop,
                         left: emojiLabelLeft,
@@ -388,10 +446,11 @@ class _MoodPageState extends State<MoodPage> {
                                 moodTitle[_selectedMood] ?? '',
                                 maxLines: 1,
                                 textAlign: TextAlign.center,
-                                style: const TextStyle(
+                                textScaleFactor: _capTS(context),
+                                style: TextStyle(
                                   fontFamily: 'DM Sans',
                                   fontWeight: FontWeight.w700,
-                                  fontSize: 18, // 20 → 18 (küçültüldü)
+                                  fontSize: _fs(context, 18),
                                   color: Colors.white,
                                   height: 1.0,
                                 ),
@@ -400,7 +459,8 @@ class _MoodPageState extends State<MoodPage> {
                           ),
                         ),
                       ),
-                      // ALT PANEL - OPTİMİZE EDİLDİ
+
+                      // ALT PANEL
                       Positioned(
                         top: bottomBoxTop,
                         left: (screenW - bottomBoxW) / 2,
@@ -408,31 +468,30 @@ class _MoodPageState extends State<MoodPage> {
                           width: bottomBoxW,
                           height: bottomBoxH,
                           child: MoodPanel(
-                            targetGaugeHeightByWidth: 0.45, // 0.52 → 0.45
+                            targetGaugeHeightByWidth: 0.52, // ↑ gauge büyüdü
                             fixedSelectorHeight: selectorH,
                             fixedButtonHeight: buttonH,
-                            extraSelectorTop: 4, // 6 → 4
-                            extraButtonTop: 6, // 8 → 6
-                            selectorWidthFrac: 0.85, // 0.88 → 0.85
-
+                            extraSelectorTop: 18, // ↓ 1–2–3 daha aşağı
+                            extraButtonTop: 16,   // ↓ buton daha aşağı
+                            selectorWidthFrac: 0.85,
                             shiftFrac: 0.0,
                             selectedMood: _selectedMood,
                             fromIndex: _prevMoodIndex,
-                            moodToIcon: moodToIcon,
+                            moodAssets: moodAssetSmall, // küçük emojiler
                             onMoodSelected: (m) => setState(() {
                               _prevMoodIndex = kMoodOrder.indexOf(_selectedMood);
                               _selectedMood = m;
                             }),
                             level: _selectedLevel,
-                            onLevelChange: (lvl) => setState(() {
-                              _selectedLevel = lvl;
-                            }),
+                            onLevelChange: (lvl) =>
+                                setState(() => _selectedLevel = lvl),
                             rightShiftFrac: 0.0,
-                            buttonText: moodToSentence[_selectedMood] ?? 'Seçim yapın',
+                            buttonText:
+                            moodToSentence[_selectedMood] ?? 'Seçim yapın',
                             onSubmit: () {
                               setState(() => _selectedLevel = 2);
                               Navigator.of(context).push(
-                                MaterialPageRoute(builder: (_) => const NextPage()),
+                                MaterialPageRoute(builder: (_) => const MoodTracker2()),
                               );
                             },
                           ),
@@ -445,35 +504,35 @@ class _MoodPageState extends State<MoodPage> {
             },
           ),
         ),
-
-        // --- FAB + Bottom Nav ---
-        floatingActionButton: HeroMode(
-          enabled: false,
-          child: DiamondFAB(
-            onPressed: () => debugPrint("Plus tapped"),
-          ),),
-        floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-        bottomNavigationBar: CustomBottomNavBar(
-          items: _items,
-          currentIndex: _index,
-          onItemSelected: (i) => setState(() => _index = i),
-          centerGapForFab: true,
-          activeColor: AppTheme.indigo,
-          inactiveColor: AppTheme.indigo.withOpacity(0.40),
-          underlineColor: AppTheme.indigo,
-        ),
       ),
-    ),
+
+      floatingActionButton: HeroMode(
+        enabled: false,
+        child: DiamondFAB(
+          onPressed: () => debugPrint("Plus tapped"),
+        ),),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      bottomNavigationBar: CustomBottomNavBar(
+        items: _items,
+        currentIndex: _index,
+        onItemSelected: (i) => setState(() => _index = i),
+        centerGapForFab: true,
+        activeColor: AppTheme.indigo,
+        inactiveColor: AppTheme.indigo.withOpacity(0.40),
+        underlineColor: AppTheme.indigo,
+      ),
+
+    )
     );
 
   }
 }
 
-/// Alt panel: gauge + 1–2–3 + buton - OPTİMİZE EDİLDİ
+/// Alt panel: gauge + 1–2–3 + buton
 class MoodPanel extends StatelessWidget {
   final String selectedMood;
   final int fromIndex;
-  final Map<String, String> moodToIcon;
+  final Map<String, String> moodAssets;
   final double shiftFrac;
   final double rightShiftFrac;
   final double extraSelectorTop;
@@ -492,7 +551,7 @@ class MoodPanel extends StatelessWidget {
     super.key,
     required this.selectedMood,
     required this.fromIndex,
-    required this.moodToIcon,
+    required this.moodAssets,
     required this.shiftFrac,
     required this.onMoodSelected,
     required this.level,
@@ -515,65 +574,56 @@ class MoodPanel extends StatelessWidget {
         final w = c.maxWidth;
         final h = c.maxHeight;
 
-        // Boyut hesaplamaları - OPTİMİZE EDİLDİ
         double gaugeH = w * targetGaugeHeightByWidth;
-        double selectorH = fixedSelectorHeight ?? 50.0;
-        double buttonH = fixedButtonHeight ?? 56.0;
+
+        // Selector/Button yükseklikleri parent’tan geliyor ama yine de güvenli clamp
+        double selectorH = (fixedSelectorHeight ?? 50.0);
+        double buttonH   = (fixedButtonHeight   ?? 56.0);
+        selectorH = selectorH.clamp(44.0, 64.0);
+        buttonH   = buttonH.clamp(48.0, 72.0);
+
+        // ↑ Aralıkları büyüttük (üstte de artırılmıştı)
         double gap1 = 12.0 + extraSelectorTop;
         double gap2 = 10.0 + extraButtonTop;
 
         // Toplam hedef
         double total = gaugeH + gap1 + selectorH + gap2 + buttonH;
 
-        // Yükseklik uyarlaması - İYİLEŞTİRİLDİ
+        // Yükseklik uyarlaması
         if (total > h) {
           double overflow = total - h;
-          
-          // Önce boşlukları azalt
           if (overflow > 0 && gap1 > 8.0) {
-            double cutGap1 = math.min(overflow, gap1 - 8.0);
-            gap1 -= cutGap1;
-            overflow -= cutGap1;
+            final cut = math.min(overflow, gap1 - 8.0);
+            gap1 -= cut; overflow -= cut;
           }
-          
           if (overflow > 0 && gap2 > 6.0) {
-            double cutGap2 = math.min(overflow, gap2 - 6.0);
-            gap2 -= cutGap2;
-            overflow -= cutGap2;
+            final cut = math.min(overflow, gap2 - 6.0);
+            gap2 -= cut; overflow -= cut;
           }
-          
-          // Sonra gauge'ı küçült
           if (overflow > 0) {
-            double cutGauge = math.min(overflow, gaugeH * 0.2);
-            gaugeH -= cutGauge;
-            overflow -= cutGauge;
+            final cut = math.min(overflow, gaugeH * 0.2);
+            gaugeH -= cut; overflow -= cut;
           }
-          
-          // En son buton yüksekliğini azalt
           if (overflow > 0 && buttonH > 48.0) {
-            double cutButton = math.min(overflow, buttonH - 48.0);
-            buttonH -= cutButton;
+            final cut = math.min(overflow, buttonH - 48.0);
+            buttonH -= cut;
           }
         }
 
         return Column(
           children: [
-            // Gauge - KÜÇÜLTÜLDÜ
             SizedBox(
               width: w,
               height: gaugeH,
               child: MoodGauge(
                 selectedMood: selectedMood,
                 fromIndex: fromIndex,
-                moodToIcon: moodToIcon,
+                moodAssets: moodAssets,
                 shiftFrac: shiftFrac,
                 onMoodSelected: onMoodSelected,
               ),
             ),
-
             SizedBox(height: gap1),
-
-            // 1-2-3 bar - GÖRÜNÜRLÜKTEKİ SORUNLAR DÜZELTİLDİ
             SizedBox(
               width: w,
               height: selectorH,
@@ -589,36 +639,34 @@ class MoodPanel extends StatelessWidget {
                 ),
               ),
             ),
-
             SizedBox(height: gap2),
-
-            // BUTON - GÖRÜNÜRLÜKTEKİ SORUNLAR DÜZELTİLDİ
             SizedBox(
               width: w,
               height: buttonH,
               child: ElevatedButton(
                 onPressed: onSubmit,
                 style: ElevatedButton.styleFrom(
-                  elevation: 3, // 2 → 3 (daha belirgin)
+                  elevation: 3,
                   backgroundColor: Colors.white,
                   foregroundColor: const Color(0xFF2E3A8C),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(28), // StadiumBorder yerine
+                    borderRadius: BorderRadius.circular(28),
                   ),
                   minimumSize: Size.fromHeight(buttonH),
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 20, // 26 → 20
-                    vertical: 12, // 14 → 12
+                    horizontal: 20,
+                    vertical: 12,
                   ),
                 ),
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
                     buttonText,
-                    style: TextStyle(
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
                       fontFamily: 'DM Sans',
                       fontWeight: FontWeight.w700,
-                      fontSize: 16, // 17 → 16 (küçültüldü ama hala okunabilir)
+                      fontSize: 16,
                       height: 1.0,
                     ),
                     maxLines: 1,
@@ -634,11 +682,11 @@ class MoodPanel extends StatelessWidget {
   }
 }
 
-/// Gauge (yarım daire + emojiler + ibre) - KÜÇÜLTÜLDÜ VE OPTİMİZE EDİLDİ
+/// Gauge (yarım daire + emojiler + ibre)
 class MoodGauge extends StatelessWidget {
   final String selectedMood;
   final int fromIndex;
-  final Map<String, String> moodToIcon;
+  final Map<String, String> moodAssets;
   final double shiftFrac;
   final ValueChanged<String>? onMoodSelected;
 
@@ -646,7 +694,7 @@ class MoodGauge extends StatelessWidget {
     super.key,
     required this.selectedMood,
     required this.fromIndex,
-    required this.moodToIcon,
+    required this.moodAssets,
     this.shiftFrac = 0.0,
     this.onMoodSelected,
   });
@@ -658,11 +706,9 @@ class MoodGauge extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, c) {
         final size = Size(c.maxWidth, c.maxHeight);
-
-        // Daha kompakt boyutlar
-        final stroke       = size.width * 0.20; // 0.16 → 0.14
-        final bottomMargin = size.width * 0.04; // 0.10 → 0.08
-        final emojiSize    = size.width * 0.15; // 0.165 → 0.15
+        final stroke = size.width * 0.18;        // ↑ 0.14 → 0.16 (şerit kalın)
+        final bottomMargin = size.width * 0.08;  // aynı
+        final emojiSize = size.width * 0.18;     // ↑ 0.15 → 0.18 (küçük emoji büyük)
 
         int selectedIndex = order.indexOf(selectedMood);
         if (selectedIndex < 0) selectedIndex = 4;
@@ -681,7 +727,7 @@ class MoodGauge extends StatelessWidget {
         final double endIdx = selectedIndex.toDouble();
 
         final gauge = TweenAnimationBuilder<double>(
-          duration: const Duration(milliseconds: 300), // 350 → 300
+          duration: const Duration(milliseconds: 300),
           curve: Curves.easeOutCubic,
           tween: Tween<double>(begin: beginIdx, end: endIdx),
           builder: (context, animIndex, _) {
@@ -718,36 +764,41 @@ class MoodGauge extends StatelessWidget {
           final ey = cy + emojiR * math.sin(angle);
 
           final mood = order[i];
-          final iconName = moodToIcon[mood] ?? moodToIcon['mutlu']!;
-
+          final asset = moodAssets[mood] ?? moodAssets['mutlu']!;
           final bool isSelected = i == selectedIndex;
-          final double sizePx = isSelected ? emojiSize * 1.1 : emojiSize; // 1.08 → 1.1
+          final double sizePx = isSelected ? emojiSize * 1.12 : emojiSize;
+
+          // İnce beyaz çember + emoji
+          const circleScale = 0.66;
+          const imgScale = 0.60;
 
           emojis.add(Positioned(
             left: ex - sizePx / 2,
             top: ey - sizePx / 2,
             child: GestureDetector(
               onTap: () => onMoodSelected?.call(mood),
-              child: Container(
+              child: SizedBox(
                 width: sizePx,
                 height: sizePx,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: isSelected ? Colors.white : Colors.white.withOpacity(0.7),
-                    width: isSelected ? 3 : 2,
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(isSelected ? 0.2 : 0.12),
-                      blurRadius: isSelected ? 8 : 4,
-                      offset: Offset(0, isSelected ? 3 : 1),
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Container(
+                      width: sizePx * circleScale,
+                      height: sizePx * circleScale,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.white, width: 2),
+                        color: Colors.transparent,
+                      ),
+                    ),
+                    Image.asset(
+                      asset,
+                      width: sizePx * imgScale,
+                      height: sizePx * imgScale,
+                      fit: BoxFit.contain,
                     ),
                   ],
-                ),
-                child: Center(
-                  child: Iconify(iconName, size: sizePx * 0.6), // 0.62 → 0.6
                 ),
               ),
             ),
@@ -766,10 +817,11 @@ class MoodGauge extends StatelessWidget {
   }
 }
 
-/// 1-2-3 Level Selector - GÖRÜNÜRLÜKTEKİ SORUNLAR DÜZELTİLDİ
+/// 1-2-3 Level Selector — çizgi iki parça, 2-3 tıklanamaz
 class LevelSelector extends StatelessWidget {
   final int level; // 1..3
   final ValueChanged<int> onLevelChange;
+
   const LevelSelector({
     super.key,
     required this.level,
@@ -779,44 +831,82 @@ class LevelSelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(builder: (context, c) {
-      final w = c.maxWidth;
-      final h = c.maxHeight;
+      final double w = c.maxWidth;
+      final double h = c.maxHeight;
 
-      final trackW = w;
-      final dotSize = math.min(38.0, h * 0.85); // 40.0 → 38.0
-      final trackTop = h / 2;
+      // Dokunma hedefi min 48dp
+      final double dotSize = (h * 0.86).clamp(48.0, 56.0);
+      final double r = dotSize / 2;
+      final double cy = h / 2;
 
-      return Center(
-        child: SizedBox(
-          width: trackW,
-          height: h,
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              Positioned(
-                top: trackTop - 1.5, // -1 → -1.5 (biraz daha kalın)
-                left: 0,
-                right: 0,
-                child: Container(
-                  height: 3, // 2 → 3
-                  color: Colors.white.withOpacity(0.7), // 0.6 → 0.7
-                ),
+      // Merkez x koordinatları
+      final double cx1 = r;        // sol
+      final double cx2 = w / 2;    // orta
+      final double cx3 = w - r;    // sağ
+
+      // Çizgi kalınlığı
+      const double lineH = 2.0;
+      final Color lineColor = Colors.white.withOpacity(0.55);
+
+      return SizedBox(
+        width: w,
+        height: h,
+        child: Stack(
+          children: [
+            // Sol segment: 1'in sağından 2'nin soluna
+            Positioned(
+              left: cx1 + r,
+              top: cy - lineH / 2,
+              width: (cx2 - r) - (cx1 + r),
+              height: lineH,
+              child: DecoratedBox(decoration: BoxDecoration(color: lineColor)),
+            ),
+            // Sağ segment: 2'nin sağından 3'ün soluna
+            Positioned(
+              left: cx2 + r,
+              top: cy - lineH / 2,
+              width: (cx3 - r) - (cx2 + r),
+              height: lineH,
+              child: DecoratedBox(decoration: BoxDecoration(color: lineColor)),
+            ),
+
+            // Nokta 1 (tıklanabilir)
+            Positioned(
+              left: cx1 - r,
+              top: cy - r,
+              child: _NumberDot(
+                number: 1,
+                size: dotSize,
+                selected: level == 1,
+                enabled: true,
+                onTap: () => onLevelChange(1),
               ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: List.generate(3, (i) {
-                  final n = i + 1;
-                  final selected = n == level;
-                  return _NumberDot(
-                    number: n,
-                    size: dotSize,
-                    selected: selected,
-                    onTap: () => onLevelChange(n),
-                  );
-                }),
+            ),
+            // Nokta 2 (tıklanamaz)
+            Positioned(
+              left: cx2 - r,
+              top: cy - r,
+              child: _NumberDot(
+                number: 2,
+                size: dotSize,
+                selected: level == 2,
+                enabled: false,
+                onTap: null,
               ),
-            ],
-          ),
+            ),
+            // Nokta 3 (tıklanamaz)
+            Positioned(
+              left: cx3 - r,
+              top: cy - r,
+              child: _NumberDot(
+                number: 3,
+                size: dotSize,
+                selected: level == 3,
+                enabled: false,
+                onTap: null,
+              ),
+            ),
+          ],
         ),
       );
     });
@@ -827,51 +917,58 @@ class _NumberDot extends StatelessWidget {
   final int number;
   final double size;
   final bool selected;
-  final VoidCallback onTap;
+  final bool enabled;
+  final VoidCallback? onTap;
+
   const _NumberDot({
     required this.number,
     required this.size,
     required this.selected,
+    required this.enabled,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final bg = selected ? Colors.white : Colors.transparent;
-    final txt = selected ? const Color(0xFF2E3A8C) : Colors.white;
+    // Renk mantığı:
+    // - Seçili (yalnızca 1): dolgu #687FE5, text beyaz, kenarlık beyaz
+    // - Seçili değil (2 ve 3): dolgu beyaz, text #687FE5, kenarlık #687FE5
+    final Color fill = selected ? const Color(0xFF687FE5) : Colors.white;
+    final Color textColor = selected ? Colors.white : const Color(0xFF687FE5);
+    final Color borderColor = selected ? Colors.white : const Color(0xFF687FE5);
+    final double borderWidth = selected ? 3 : 2;
+
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        onTap: onTap,
+        onTap: enabled ? onTap : null, // 2 ve 3 tıklanamaz
         customBorder: const CircleBorder(),
         child: Container(
           width: size,
           height: size,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: bg,
+            color: fill,
             shape: BoxShape.circle,
-            border: Border.all(
-              color: Colors.white, 
-              width: selected ? 3 : 2, // Seçili olanın border'ı daha kalın
-            ),
+            border: Border.all(color: borderColor, width: borderWidth),
             boxShadow: selected
                 ? [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.2),
-                      blurRadius: 6,
-                      offset: const Offset(0, 3),
-                    )
-                  ]
+              BoxShadow(
+                color: Colors.black.withOpacity(0.18),
+                blurRadius: 6,
+                offset: const Offset(0, 3),
+              ),
+            ]
                 : null,
           ),
           child: Text(
             '$number',
+            textScaleFactor: math.min(MediaQuery.textScaleFactorOf(context), 1.2),
             style: TextStyle(
               fontFamily: 'DM Sans',
-              fontSize: size * 0.4, // 0.42 → 0.4
+              fontSize: size * 0.42,
               fontWeight: FontWeight.w700,
-              color: txt,
+              color: textColor,
               height: 1.0,
             ),
           ),
@@ -881,7 +978,7 @@ class _NumberDot extends StatelessWidget {
   }
 }
 
-/// Painter — yarım daire + ibre - OPTİMİZE EDİLDİ
+/// Painter — yarım daire + ibre
 class _GaugePainter extends CustomPainter {
   final List<Color> segmentColors;
   final double stroke;
@@ -917,18 +1014,18 @@ class _GaugePainter extends CustomPainter {
       ..strokeCap = StrokeCap.butt
       ..strokeWidth = stroke;
 
-    // Gauge segmentlerini çiz
+    // Gauge segmentleri
     for (int i = 0; i < segmentColors.length; i++) {
       arcPaint.color = segmentColors[i];
       final start = math.pi + i * step;
       canvas.drawArc(rect, start, step, false, arcPaint);
     }
 
-    // İbre çiz
+    // İbre
     final theta = math.pi + (selectedIndexT + 0.5) * step;
-    final tipR = r - stroke * 0.1; // 0.12 → 0.1
-    final baseR = stroke * 0.45; // 0.48 → 0.45
-    const spread = 0.22; // 0.24 → 0.22
+    final tipR = r - stroke * 0.50;
+    final baseR = stroke * 0.38;
+    const spread = 0.80;
 
     final p1 = Offset(
       cx + baseR * math.cos(theta - spread),
@@ -949,14 +1046,14 @@ class _GaugePainter extends CustomPainter {
       ..lineTo(p3.dx, p3.dy)
       ..close();
 
-    final pointerPaint = Paint()..color = AppTheme.newBlack; // 0.6 → 0.7
+    final pointerPaint = Paint()..color = Colors.black.withOpacity(0.7);
     canvas.drawPath(pointerPath, pointerPaint);
 
     // Merkez düğme
     final knobOuter = Paint()..color = Colors.white;
     final knobInner = Paint()..color = const Color(0xFFFFD85F);
-    canvas.drawCircle(center, stroke * 0.30, knobOuter); // 0.40 → 0.35
-    canvas.drawCircle(center, stroke * 0.25, knobInner); // 0.30 → 0.25
+    canvas.drawCircle(center, stroke * 0.40, knobOuter);
+    canvas.drawCircle(center, stroke * 0.36, knobInner);
   }
 
   @override
@@ -970,61 +1067,4 @@ class _GaugePainter extends CustomPainter {
 }
 
 /// Ortadaki elmas FAB
-class CenterDiamondButton extends StatelessWidget {
-  final Color color;
-  final IconData icon;
-  final VoidCallback? onTap;
 
-  const CenterDiamondButton({
-    super.key,
-    this.color = const Color(0xFF4E67E9),
-    this.icon = Icons.close,
-    this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    const size = 56.0;
-    return SizedBox(
-      height: size,
-      width: size,
-      child: Transform.rotate(
-        angle: math.pi / 4,
-        child: GestureDetector(
-          onTap: onTap,
-          child: Container(
-            decoration: BoxDecoration(
-              color: color,
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.25),
-                  blurRadius: 8,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-            child: Center(
-              child: Transform.rotate(
-                angle: -math.pi / 4,
-                child: const Icon(Icons.close, color: Colors.white, size: 28),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Basit sonraki sayfa (örnek)
-class NextPage extends StatelessWidget {
-  const NextPage({super.key});
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('İkinci Adım')),
-      body: const Center(child: Text('Burada ikinci sayfa içeriği gelecek.')),
-    );
-  }
-}
