@@ -1,3 +1,7 @@
+import 'package:calmind/presentation/diary_page/vanished_diary.dart';
+import 'package:calmind/presentation/library_page/main_library.dart';
+import 'package:calmind/presentation/music_page/music1.dart';
+import 'package:calmind/presentation/notifications/notifications.dart';
 import 'package:calmind/utils/theme/app_text_styles.dart';
 import 'package:calmind/utils/theme/app_theme.dart';
 import 'package:flutter/material.dart';
@@ -7,6 +11,7 @@ import 'package:iconify_flutter/iconify_flutter.dart';
 import 'package:iconify_flutter/icons/mdi.dart';
 import 'package:iconify_flutter/icons/material_symbols.dart';
 
+import 'package:calmind/presentation/premium_page/premium.dart';
 import 'package:calmind/presentation/music_page/music1.dart';
 import 'package:calmind/presentation/mood_tracker_page/mood_page.dart';
 import 'package:calmind/presentation/breathing_page/breathing1.dart';
@@ -206,7 +211,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return
     SafeArea(
       child: Scaffold(
-      extendBody: true,
+        extendBody: true,
       body: LayoutBuilder(
         builder: (context, constraints) {
           return SingleChildScrollView(
@@ -276,7 +281,11 @@ class _HomeScreenState extends State<HomeScreen> {
                                   side: BorderSide(color: Colors.grey.shade300, width: 1.w),
                                   padding: EdgeInsets.all(12.r),
                                 ),
-                                onPressed: () {},
+                                onPressed: () {
+                                  Navigator.of(context, rootNavigator: true).push(
+                                    MaterialPageRoute(builder: (_) => const NotificationPage()),
+                                  );
+                                },
                                 child: SizedBox(
                                     height: 20.h,
                                     width: 20.w,
@@ -516,12 +525,15 @@ class _HomeScreenState extends State<HomeScreen> {
                             assetPath: "assets/icons/gunluk.png",
                             onTap: () {
                               Navigator.of(context, rootNavigator: true).push(
-                                MaterialPageRoute(builder: (_) => const DiaryMainPage()),
+                                MaterialPageRoute(
+                                    builder: (_) => const KaybolanGunlukApp()),
                               );
                             },
-                            textStyle: AppTextStyles.of(context).heading6Medium.copyWith(
-                              color: const Color(0XFF573926),
-                            ),
+                            textStyle: AppTextStyles.of(context)
+                                .heading6Medium
+                                .copyWith(
+                                  color: const Color(0XFF573926),
+                                ),
                           ),
                         ),
                         SizedBox(width: 12.w),
@@ -530,10 +542,17 @@ class _HomeScreenState extends State<HomeScreen> {
                             height: 62.h,
                             label: "Kütüphane",
                             assetPath: "assets/icons/kutuphane.png",
-                            onTap: () => debugPrint("Kütüphane Tıklandı"),
-                            textStyle: AppTextStyles.of(context).heading6Medium.copyWith(
-                              color: const Color(0XFF573926),
-                            ),
+                            onTap: () {
+                              Navigator.of(context, rootNavigator: true).push(
+                                MaterialPageRoute(
+                                    builder: (_) => const KutuphaneSayfasi()),
+                              );
+                            },
+                            textStyle: AppTextStyles.of(context)
+                                .heading6Medium
+                                .copyWith(
+                                  color: const Color(0XFF573926),
+                                ),
                           ),
                         ),
                       ],
@@ -629,7 +648,11 @@ class _HomeScreenState extends State<HomeScreen> {
 
                     // Premium section
                     InkWell(
-                      onTap: () => debugPrint("Premium Plana Geç tıklandı"),
+                      onTap: ()  {
+                        Navigator.of(context, rootNavigator: true).push(
+                          MaterialPageRoute(builder: (_) => const Premium()),
+                        );
+                      },
                       borderRadius: BorderRadius.circular(10.r),
                       child: Container(
                         width: double.infinity,
