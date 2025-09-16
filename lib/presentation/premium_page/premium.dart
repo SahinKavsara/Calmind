@@ -13,7 +13,8 @@ class Premium extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
 
-    return Scaffold(
+    return SafeArea(child: Scaffold(
+      extendBody: true,
       backgroundColor: Colors.white,
 
       // NAV BAR: en alta hizalı
@@ -138,7 +139,7 @@ class Premium extends StatelessWidget {
 
             // --- ÖZELLİKLER + PLANLAR + BUTON ---
             Positioned(
-              top: 420.h,
+              top: 300.h,
               left: 16.w,
               right: 16.w,
               child: Column(
@@ -249,7 +250,9 @@ class Premium extends StatelessWidget {
           ],
         ),
       ),
+    )
     );
+
   }
 }
 
